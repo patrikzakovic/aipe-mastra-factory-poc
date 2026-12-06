@@ -1,9 +1,48 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 
+const themeStorageKey = 'engineering-showcase-theme'
+
 describe('Engineering Showcase', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('defaults to light mode and persists a dark mode selection', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+
+    const appShell = container.querySelector('.app-shell')
+    const themeToggle = screen.getByRole('button', { name: 'Dark mode' })
+
+    expect(appShell).toHaveAttribute('data-theme', 'light')
+    expect(themeToggle).toHaveAttribute('aria-pressed', 'false')
+
+    await user.click(themeToggle)
+
+    expect(appShell).toHaveAttribute('data-theme', 'dark')
+    expect(themeToggle).toHaveAttribute('aria-pressed', 'true')
+    expect(localStorage.getItem(themeStorageKey)).toBe('dark')
+  })
+
+  it('restores a persisted dark mode selection', () => {
+    localStorage.setItem(themeStorageKey, 'dark')
+
+    const { container } = render(<App />)
+
+    expect(container.querySelector('.app-shell')).toHaveAttribute('data-theme', 'dark')
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   it('renders all engineering capability cards', () => {
     render(<App />)
 

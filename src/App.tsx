@@ -1,18 +1,46 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CapabilityCard } from './components/CapabilityCard'
 import { CapabilityModal } from './components/CapabilityModal'
 import { engineeringCapabilities } from './data'
 import type { EngineeringCapability } from './types'
 import './styles.css'
 
+type Theme = 'light' | 'dark'
+
+const themeStorageKey = 'engineering-showcase-theme'
+
+function getInitialTheme(): Theme {
+  const storedTheme = localStorage.getItem(themeStorageKey)
+  return storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : 'light'
+}
+
 export default function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [selectedCapability, setSelectedCapability] = useState<EngineeringCapability | null>(null)
   const closeModal = useCallback(() => setSelectedCapability(null), [])
 
+  useEffect(() => {
+    localStorage.setItem(themeStorageKey, theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))
+  }
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <header className="hero">
-        <div className="hero__eyebrow">AI-Powered Engineering Initiative</div>
+        <div className="hero__topline">
+          <div className="hero__eyebrow">AI-Powered Engineering Initiative</div>
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-pressed={theme === 'dark'}
+            onClick={toggleTheme}
+          >
+            Dark mode
+          </button>
+        </div>
         <h1>Engineering Showcase</h1>
         <p>
           Explore the capabilities that help teams move from ideas to reliable software with speed,
